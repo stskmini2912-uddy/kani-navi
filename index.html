@@ -260,9 +260,19 @@ article.kani-event-clickable:is(:active,:focus-within,.kani-event-pressed){backg
 article.kani-event-clickable:is(:active,:focus-within,.kani-event-pressed)>.pad{background:transparent!important}
 @media(hover:hover) and (pointer:fine){article.kani-event-clickable:hover{background:var(--event-tint)!important;transform:translateY(-2px);box-shadow:0 6px 20px rgba(25,65,45,.13),inset 0 0 0 1px var(--event-accent)}article.kani-event-clickable:hover>.pad{background:transparent!important}}
 @media(prefers-reduced-motion:reduce){article.kani-event-clickable{transition:none;transform:none!important}}
+article.kani-event-clickable.kani-touch-down{background:var(--event-tint)!important;box-shadow:inset 0 0 0 2px var(--event-accent)!important;transition:none!important}
+article.kani-event-clickable.kani-touch-down>.pad{background:transparent!important}
+article.kani-event-clickable{-webkit-tap-highlight-color:transparent}
 </style><script id="event-card-click-script">(()=>{
 function eventLink(card){return Array.from(card.querySelectorAll('a[href]')).find(a=>a.classList.contains('kani-event-source')||/^開催情報(?:を見る)?(?:\s|↗|$)/.test(a.textContent.trim()))}
 function mark(){document.querySelectorAll('article').forEach(card=>{const a=eventLink(card);if(!a)return;card.classList.add('kani-event-clickable');a.classList.add('kani-event-source');const section=card.closest('section');const heading=section?.querySelector('h2')?.textContent||'';card.dataset.eventTone=card.closest('.family15')||/親子で楽しむ/.test(heading)?'family':/今週末のイベント/.test(heading)?'weekend':'calendar';const title=card.querySelector('h3,b')?.textContent;if(title)a.setAttribute('aria-label',title+'の開催情報を開く')})}
 document.addEventListener('click',e=>{if(e.defaultPrevented||e.button!==0||e.target.closest('a,button,input,select,textarea,label,summary,[role="button"]'))return;const card=e.target.closest('article.kani-event-clickable');if(!card||String(window.getSelection()).trim())return;const a=eventLink(card);if(a){card.classList.add('kani-event-pressed');setTimeout(()=>card.classList.remove('kani-event-pressed'),350);a.click()}});
+let touchCard=null,touchId=null,touchX=0,touchY=0,touchTimer=0;
+function clearTouch(){clearTimeout(touchTimer);if(touchCard)touchCard.classList.remove('kani-touch-down');touchCard=null;touchId=null}
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&e.pointerType!=='pen')return;clearTouch();const card=e.target.closest('article.kani-event-clickable');if(!card||e.target.closest('button,input,select,textarea,label,summary'))return;touchCard=card;touchId=e.pointerId;touchX=e.clientX;touchY=e.clientY;card.classList.add('kani-touch-down')},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.pointerId===touchId&&Math.hypot(e.clientX-touchX,e.clientY-touchY)>10)clearTouch()},{passive:true});
+document.addEventListener('pointercancel',e=>{if(e.pointerId===touchId)clearTouch()},{passive:true});
+document.addEventListener('pointerup',e=>{if(e.pointerId===touchId)touchTimer=setTimeout(clearTouch,300)},{passive:true});
+window.addEventListener('pagehide',clearTouch);
 mark();new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});
 })();</script></body></html>
