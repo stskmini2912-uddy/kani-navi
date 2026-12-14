@@ -409,4 +409,50 @@ document.addEventListener('pointercancel',e=>{if(e.pointerId===touchId)clearTouc
 document.addEventListener('pointerup',e=>{if(e.pointerId===touchId)touchTimer=setTimeout(clearTouch,300)},{passive:true});
 window.addEventListener('pagehide',clearTouch);
 mark();new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});
+})();</script><style id="kani-card-actions">
+.kani-open{cursor:pointer}
+.kani-open .kani-main-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+.kani-open:has(.kani-main-hidden) h3:after{content:" ↗";color:#137459;font-size:.85em}
+.kani-open:has(:focus-visible){outline:3px solid #08745c;outline-offset:2px}
+@media(hover:hover){.kani-open:hover{background-color:#e6f7ef!important;box-shadow:inset 0 0 0 2px #63b39a!important}}
+body article.kani-event-clickable.kani-down,body :is(.kani-down,a[href]:active,button:enabled:active,[onclick]:active,summary:active,.kani-open:active,select:active,[role=button]:active){
+background-color:#bcefdc!important;color:#103f35!important;box-shadow:inset 0 0 0 3px #08745c!important;transition:none!important;filter:brightness(.91) saturate(1.2)!important}
+.kani-down>.pad,.kani-down>.food-copy{background:transparent!important}
+</style>
+<script id="kani-card-actions-script">(()=>{
+const cards='.card,.episode-tile';
+const controls='a,button,input,select,textarea,label,summary,iframe,video,[onclick],[role=button],[contenteditable]';
+const primary=new WeakMap();
+function prepare(card){
+ if(card.matches('a,button,details,[onclick],.kani-event-clickable')||card.querySelector('input,select,textarea,.calendar,.card'))return;
+ const links=[...card.querySelectorAll('a[href],a[onclick],button[onclick]:not(:disabled)')];
+ const link=links.find(a=>/出典・施設情報|公式情報を見る|詳細を見る/.test(a.textContent))||links.find(a=>!a.matches('[href^="tel:"]')&&!/♡|♥|お気に入り/.test(a.textContent));
+ if(!link)return;
+ primary.set(card,link);card.classList.add('kani-open');
+ const title=card.querySelector('h3')?.textContent.trim();
+ if(title&&link.textContent.trim().match(/^公式情報を見る[ ↗]*$/)){
+ link.setAttribute('aria-label',title+'の公式情報を見る');link.classList.add('kani-main-hidden');
+ }
+}
+document.querySelectorAll(cards).forEach(prepare);
+new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1){
+ if(n.matches(cards))prepare(n);n.querySelectorAll(cards).forEach(prepare);
+}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('click',e=>{
+ if(e.defaultPrevented||e.button!==0||e.target.closest(controls)||String(getSelection()).trim())return;
+ const card=e.target.closest('.kani-open'),link=primary.get(card);
+ if(link&&card.contains(link))link.click();
+});
+let down,id,x,y,timer;
+function clear(){clearTimeout(timer);down?.classList.remove('kani-down');down=null}
+document.addEventListener('pointerdown',e=>{
+ clear();if(e.button!==0)return;
+ down=e.target.closest('a[href],button:enabled,summary,select,input,[onclick],[role=button],.kani-open,.kani-event-clickable');
+ if(!down)return;
+ const card=down.closest('.kani-open');if(card&&primary.get(card)===down)down=card;
+ id=e.pointerId;x=e.clientX;y=e.clientY;down.classList.add('kani-down');
+},{passive:true});
+document.addEventListener('pointermove',e=>{if(down&&id===e.pointerId&&Math.hypot(e.clientX-x,e.clientY-y)>10)clear()},{passive:true});
+document.addEventListener('pointerup',()=>{timer=setTimeout(clear,240)},{passive:true});
+document.addEventListener('pointercancel',clear);window.addEventListener('pagehide',clear);
 })();</script></body></html>
