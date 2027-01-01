@@ -21,6 +21,7 @@
       const src = a?.images?.find(url => typeof url === 'string' && url === 'blog-images/'+id+'-'+image+'.jpg');
       if (src) slides.push({key, label, src, href:'#blog-'+id, pos, id});
     }
+    story(1798812086932,'c114e2e3-4435-4277-85be-2b77f6c0adb6','nangu','矢戸・南宮神社の竹明かり','54% 62%');
     story(1798116554243,'34d33ba1-713f-4d0b-a80e-a8fdd2ef2b82','lights','アーラのイルミネーション','43% 58%');
     story(1797776010950,'8951ebe5-1865-44fb-844c-f99e384cc9e7','meal','美濃の郷でお食い初め','70% 55%');
     story(1797692543842,'04a9e68e-5825-4518-9d1d-b0869a1d7290','river','蘭丸亭から望む木曽川','80% 48%');
@@ -113,7 +114,7 @@
       btn.setAttribute('aria-label',s.label+'の写真を表示');
       btn.setAttribute('aria-pressed',String(i===0));
       const img=new Image();
-      img.alt=''; img.src='assets/t-'+s.key+'.webp';
+      img.alt=''; img.src=s.key==='nangu' ? s.src : 'assets/t-'+s.key+'.webp';
       btn.append(img,document.createElement('i'));
       thumbs.append(btn); buttons.push(btn);
       listen(btn,'click',()=>show(i,true));
